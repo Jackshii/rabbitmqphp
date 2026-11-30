@@ -15,9 +15,11 @@
 
         $username = $_POST['username'];
         $password = $_POST['password'];
+        $email = $_POST['email'];
 
         $creds = array();
         $creds['user'] = $username;
+        $creds['email'] = $email;
         $creds['password'] = $password;
         $creds['login_registration'] ='registration'; //possible get rid of
 
@@ -85,6 +87,10 @@
                                 <div class="mb-3">
                                     <label for="username" class="form-label">Username</label>
                                     <input type="text" maxlength="30" class="form-control" name="username" id="username" placeholder="Your username" required>
+                                </div>
+                                 <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" maxlength="255" class="form-control" name="email" id="email" placeholder="Your email" required>
                                 </div>
                                 <div class="mb-3">
                                     <label for="password" class="form-label">Password</label>
