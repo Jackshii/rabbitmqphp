@@ -15,11 +15,12 @@
 
         $username = $_POST['username'];
         $password = $_POST['password'];
+        $email = $_POST['email'];
 
         $creds = array();
         $creds['user'] = $username;
         $creds['password'] = $password;
-        $creds['login_registration'] ='registration'; //possible get rid of
+        $creds['email'] = $email;
 
         $phpClient = new rabbitMQClient("../authBroker.ini", "registrationServer");
         $response = $phpClient -> send_request ($creds);
@@ -89,6 +90,10 @@
                                 <div class="mb-3">
                                     <label for="password" class="form-label">Password</label>
                                     <input type="password" maxlength="255" class="form-control" name="password" id="password" placeholder="Your password" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" maxlength="255" class="form-control" name="email" id="email" placeholder="Your email" required>
                                 </div>
                                 <div class="text-center mt-4">
                                     <button type="submit" class="btn btn-primary border-dark">Create Account</button>

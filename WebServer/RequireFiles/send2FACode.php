@@ -15,8 +15,8 @@
         $mail->setFrom($creds['gmail']['USER'], 'Project DORA');
         $mail->addAddress($email);
         $mail->Subject = 'Your 2FA Login Code';
-        $mail->Body = "Your login code is: " . $code . "\nIt expires in XXXXXXXX minutes.";
-
+        $mail->Body = "Your MFA code is: " . $code;
+        
         return $mail->send();
     }
 ?>

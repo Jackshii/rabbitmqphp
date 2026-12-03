@@ -6,15 +6,14 @@
         exit();
     }
 
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $message = "";
-    }
-
+    $message = "";
+    
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         require ('../path.inc');
         require ('../get_host_info.inc');
         require ('../rabbitMQLib.inc');
         require ('../errorLog.php');
+        require ('../send2FACode.php');
 
         $username = $_POST['username'];
         $password = $_POST['password'];
@@ -22,18 +21,26 @@
         $creds = array();
         $creds['user'] = $username;
         $creds['password'] = $password;
-        $creds['login_registration'] ='login';
 
         $phpClient = new rabbitMQClient("../authBroker.ini", "loginServer");
         $response = $phpClient -> send_request ($creds);
     
         if (is_array($response) && $response['status'] == 'success') {
-            $message = "Success";
-            $_SESSION['sessionToken'] = $response['session_key'];
-            $_SESSION['username'] = $response['username'];
-            frontendLogError("SUCCESS", "login.php", "login successful");
-            header("Location: home.php");
-            exit();
+            $email = $response['email'] ?? 'badEmail';
+            $code = (string)random_int(100000, 999999);
+
+            $_SESSION['tempKey'] = $response['session_key'];
+            $_SESSION['tempUsername'] = $response['username'];
+            $_SESSION['2FAcode'] = $code;
+
+            if (sendCode($email, $code)) {
+                frontendLogError("SUCCESS", "login.php", "login password correct");
+                header("Location: verify.php");
+                exit();
+            } else {
+                $message = "EmailFailed";
+                frontendLogError("ERROR", "login.php", "could not send 2FA email");
+            }
         } else {
             $message = "Failed";
             frontendLogError("ERROR", "login.php", "login failed");
@@ -68,6 +75,12 @@
                                     <div class="alert alert-danger mt-3 text-center py-2 px-3 d-inline-block">Login Failed!</div>
                                 </div>
                             <?php        
+                                } elseif ($message === "EmailFailed") {
+                            ?>
+                                <div class="d-flex justify-content-center">
+                                    <div class="alert alert-danger mt-3 text-center py-2 px-3 d-inline-block">Couldn't Send 2FA Code to Email, Try Again!</div>
+                                </div>
+                            <?php    
                                 }
                             ?>
                             <form action="login.php" method="POST">
