@@ -30,7 +30,7 @@ function request($req) {
 	$user = $req['user'] ;
 	$pass = $req['password'];
     echo "doing login process for '$user'" . PHP_EOL;
-    return login($user, $pass,);
+    return login($user, $pass);
 }
 $server = new rabbitMQServer("../authBroker.ini", "loginServer");
 echo "Login Listener Start" . PHP_EOL;
